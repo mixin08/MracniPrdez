@@ -27,7 +27,7 @@ int knopf_bit = 0;
 int zustand_start;
 int zustand_stopp;
 //
-
+float Richtung;
 void allesstop(){
   digitalWrite(rechtsvorne,LOW);
   digitalWrite(linksvorne,LOW);
@@ -122,16 +122,39 @@ Serial.print("      links :");Serial.print(ir_sensor_left_new);
     allesstop();
   }
   if(knopf_bit == 1){
-    geradeaus();
+    
      if( ir_sensor_front_new < 63){      //vordere Wand
   allesstop();
    if(ir_sensor_right_new < ir_sensor_left_new){
-    linksfahren();
-    }
-    if(ir_sensor_right_new > ir_sensor_left_new){
     rechtsfahren();
     }
+    if(ir_sensor_right_new > ir_sensor_left_new){
+    linksfahren();
     }
+    } else {geradeaus();
+    if( ir_sensor_front_new >= 150){
+      
+      Richtung = ir_sensor_left_new - ir_sensor_right_new;
+      Serial.begin(Richtung);
+      if(Richtung < 0)
+      {
+        digitalWrite(rechtsvorne,HIGH);
+        digitalWrite(linksvorne,HIGH);
+        digitalWrite(rechtshinten,LOW);
+        analogWrite(rechts_gas,233);  // vllt pwm
+        digitalWrite(linkshinten,LOW);
+        analogWrite(links_gas,255);
+      }
+      if(Richtung > 0)
+      {
+        digitalWrite(rechtsvorne,HIGH);
+        digitalWrite(linksvorne,HIGH);
+        digitalWrite(rechtshinten,LOW);
+        analogWrite(rechts_gas,255);
+        digitalWrite(linkshinten,LOW);
+        analogWrite(links_gas,233);
+      }
+    }}
   }
 
 }
