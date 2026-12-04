@@ -18,7 +18,7 @@ const int linksvorne = 5;
 const int linkshinten = 4;
 const int rechtsvorne = 7 ;
 const int rechtshinten = 6 ; 
-const int rechts_gas = 8;
+const int rechts_gas = 10;             // mus zu 10 geändert werden
 const int links_gas = 9;
 //knop
 const int start_knopf = 12;
@@ -57,9 +57,9 @@ void geradeaus(){
   digitalWrite(linkshinten,LOW);
   digitalWrite(rechtshinten,LOW);
   digitalWrite(rechtsvorne,HIGH);
-  digitalWrite(rechts_gas,HIGH);
+  digitalWrite(rechts_gas,HIGH); // es wäre besser wenn man analog write benutzt
   digitalWrite(linksvorne,HIGH);
-  digitalWrite(links_gas,HIGH);
+  digitalWrite(links_gas,HIGH); // es wäre besser wenn man analog write benutzt
 }
 
 void setup()
@@ -124,19 +124,19 @@ Serial.print("      links :");Serial.print(ir_sensor_left_new);
   if(knopf_bit == 1){
     
      if( ir_sensor_front_new < 63){      //vordere Wand
-  allesstop();
+    allesstop();
    if(ir_sensor_right_new < ir_sensor_left_new){
-    rechtsfahren();
+    rechtsfahren(); // Logisch komplett falsch eig
     }
     if(ir_sensor_right_new > ir_sensor_left_new){
-    linksfahren();
+    linksfahren(); // Logisch komplett falsch eig
     }
     } else {geradeaus();
     if( ir_sensor_front_new >= 150){
       
       Richtung = ir_sensor_left_new - ir_sensor_right_new;
-      Serial.begin(Richtung);
-      if(Richtung < 0)
+      Serial.println(Richtung);
+      if(Richtung < 0) // wenn ich 2 mache und bei unterem -2 oder andersrum hab ich eine kleine deadzone wo nichts passeirt was realtiv gut ist
       {
         digitalWrite(rechtsvorne,HIGH);
         digitalWrite(linksvorne,HIGH);
@@ -158,3 +158,4 @@ Serial.print("      links :");Serial.print(ir_sensor_left_new);
   }
 
 }
+//hysterese einabuen 
