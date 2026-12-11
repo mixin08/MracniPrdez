@@ -14,21 +14,21 @@ const float PARAM_M_left = 5590.054167;
 const float PARAM_D_left = -0.68400831;
 const float PARAM_K_left = 0.125;
 // Motor-pins
-const int linksvorne = 5; 
-const int linkshinten = 4;
-const int rechtsvorne = 7 ;
-const int rechtshinten = 6 ; 
-const int rechts_gas = 10;             // mus zu 10 geändert werden
-const int links_gas = 9;
+const int linksvorne = 5;             // Linker MotorPin für die Richtung = Vorwärts
+const int linkshinten = 4;            // Linker MotorPin für die Richtung = Rückwärts
+const int rechtsvorne = 7 ;           // Rechter MotorPin für die Richtung = Vorwärts
+const int rechtshinten = 6 ;          // Rechter MotorPin für die Richtung = Rückwärts
+const int rechts_gas = 10;            //ansteuerung des rechten Motors das gehört die PWM für die schnelligkeit. muss zu 10 geändert werden wegen PWM
+const int links_gas = 9;              // ansteuerung des linken Motors das gehört die PWM für die schnelligkeit
 //knop
 const int start_knopf = 12;
 const int stopp_knopf = 11;
-int knopf_bit = 0;
-int zustand_start;
-int zustand_stopp;
+int knopf_bit = 0;    // sollte nur 1 || 0 sein können
+int zustand_start;    // Zustand des Start knopfs
+int zustand_stopp;    // Zustand des Stopp knopfs
 //
-float Richtung;
-void allesstop(){
+int Richtung;
+void allesstop(){                     // funktion damit alle reifen kein gas mehr geben 
   digitalWrite(rechtsvorne,LOW);
   digitalWrite(linksvorne,LOW);
   digitalWrite(rechtshinten,LOW);
@@ -37,7 +37,7 @@ void allesstop(){
   digitalWrite(links_gas,LOW);
 }
 
-void rechtsfahren(){
+void rechtsfahren(){                // funktion zum einfahren nach rechts
   digitalWrite(rechtsvorne,LOW);
   digitalWrite(linksvorne,HIGH);
   digitalWrite(rechtshinten,LOW);
@@ -45,7 +45,7 @@ void rechtsfahren(){
   digitalWrite(linkshinten,LOW);
   digitalWrite(links_gas,HIGH);
 }
-void linksfahren(){
+void linksfahren(){                // funktion zum einfahren nach links
   digitalWrite(rechtsvorne,HIGH);
   digitalWrite(linksvorne,LOW);
   digitalWrite(rechtshinten,LOW);
@@ -53,7 +53,7 @@ void linksfahren(){
   digitalWrite(linkshinten,LOW);
   digitalWrite(links_gas,LOW);
 }
-void geradeaus(){
+void geradeaus(){                 // funktion für das gerade aus fahren
   digitalWrite(linkshinten,LOW);
   digitalWrite(rechtshinten,LOW);
   digitalWrite(rechtsvorne,HIGH);
@@ -104,6 +104,9 @@ void loop(){
  else if(ir_sensor_left_new < 10)    // maximal range
     ir_sensor_left_new = 9;
 
+  Richtung = ir_sensor_left_new - ir_sensor_right_new;
+  Serial.println(Richtung);
+
 /*
 Serial.print("Vorne :"); Serial.print(ir_sensor_front_new); 
 Serial.print("      rechts :");Serial.print(ir_sensor_right_new);  // ausgabe 
@@ -122,8 +125,8 @@ Serial.print("      links :");Serial.print(ir_sensor_left_new);
     allesstop();
   }
   if(knopf_bit == 1){
-    
-     if( ir_sensor_front_new < 63){      //vordere Wand
+    geradeaus();
+     if( ir_sensor_front_new < 67){      //vordere Wand
     allesstop();
    if(ir_sensor_right_new < ir_sensor_left_new){
     rechtsfahren(); // Logisch komplett falsch eig
@@ -131,31 +134,30 @@ Serial.print("      links :");Serial.print(ir_sensor_left_new);
     if(ir_sensor_right_new > ir_sensor_left_new){
     linksfahren(); // Logisch komplett falsch eig
     }
-    } else {geradeaus();
-    if( ir_sensor_front_new >= 150){
+    }
+  if( ir_sensor_front_new >= 100 ){
+      allesstop();
       
-      Richtung = ir_sensor_left_new - ir_sensor_right_new;
-      Serial.println(Richtung);
-      if(Richtung < 0) // wenn ich 2 mache und bei unterem -2 oder andersrum hab ich eine kleine deadzone wo nichts passeirt was realtiv gut ist
+    if( Richtung < -2){
+        digitalWrite(rechtsvorne,HIGH);
+        digitalWrite(linksvorne,HIGH);
+        digitalWrite(rechtshinten,LOW);
+        analogWrite(rechts_gas,255);  // vllt pwm
+        digitalWrite(linkshinten,LOW);
+        analogWrite(links_gas,222);
+    }
+      if(Richtung > 2)
       {
         digitalWrite(rechtsvorne,HIGH);
         digitalWrite(linksvorne,HIGH);
         digitalWrite(rechtshinten,LOW);
-        analogWrite(rechts_gas,233);  // vllt pwm
+        analogWrite(rechts_gas,222);
         digitalWrite(linkshinten,LOW);
         analogWrite(links_gas,255);
       }
-      if(Richtung > 0)
-      {
-        digitalWrite(rechtsvorne,HIGH);
-        digitalWrite(linksvorne,HIGH);
-        digitalWrite(rechtshinten,LOW);
-        analogWrite(rechts_gas,255);
-        digitalWrite(linkshinten,LOW);
-        analogWrite(links_gas,233);
       }
-    }}
+    }
   }
 
-}
+
 //hysterese einabuen 
