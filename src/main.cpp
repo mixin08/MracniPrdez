@@ -61,6 +61,14 @@ void geradeaus(){                 // funktion für das gerade aus fahren
   digitalWrite(linksvorne,HIGH);
   digitalWrite(links_gas,HIGH); // es wäre besser wenn man analog write benutzt
 }
+void zurueck(){
+  digitalWrite(rechtsvorne,LOW);
+  digitalWrite(linksvorne,LOW);
+  digitalWrite(rechtshinten,HIGH);
+  digitalWrite(rechts_gas,HIGH);
+  digitalWrite(linkshinten,HIGH);
+  digitalWrite(links_gas,HIGH);
+}
 
 void setup()
 {
@@ -156,6 +164,12 @@ Serial.print("      links :");Serial.print(ir_sensor_left_new);
         analogWrite(links_gas,255);
       }
       }
+      if( ir_sensor_front_new == 19){      //vordere Wand
+       for(int i = 0; i< 100000;i++){
+        zurueck();
+       }
+       delay(10);
+    }
     }
   }
 
