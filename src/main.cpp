@@ -26,6 +26,7 @@ const int stopp_knopf = 11;
 int knopf_bit = 0;    // sollte nur 1 || 0 sein können
 int zustand_start;    // Zustand des Start knopfs
 int zustand_stopp;    // Zustand des Stopp knopfs
+int i=0;
 //
 int Richtung;
 void allesstop(){                     // funktion damit alle reifen kein gas mehr geben 
@@ -164,11 +165,9 @@ Serial.print("      links :");Serial.print(ir_sensor_left_new);
         analogWrite(links_gas,255);
       }
       }
-      if( ir_sensor_front_new == 19){      //vordere Wand
-       for(int i = 0; i< 100000;i++){
-        zurueck();
-       }
-       delay(10);
+      if( ir_sensor_front_new < 21){      //vordere Wand
+      allesstop();
+      zurueck(); 
     }
     }
   }
